@@ -33,8 +33,28 @@ final class TikTokSammler: NSObject {
         konfiguration.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15"
         konfiguration.allowsInlineMediaPlayback = true
         konfiguration.mediaTypesRequiringUserActionForPlayback = .all
+        let modus = UserDefaults.standard.integer(forKey: "modus")
+        if modus == 3 {
+            konfiguration.userContentController.addUserScript(WKUserScript(
+                source: "Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>0})",
+                injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
+        }
         webView = WKWebView(frame: .zero, configuration: konfiguration)
+        if modus >= 2 {
+            webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
+        }
         super.init()
+        Task { @MainActor in
+            for runde in 1...4 {
+                try? await Task.sleep(for: .seconds(9))
+                webView.evaluateJavaScript("JSON.stringify({href:location.href,ua:navigator.userAgent,w:innerWidth,sw:screen.width,tp:navigator.maxTouchPoints,pf:navigator.platform,vp:document.querySelector('meta[name=viewport]')?.content,titel:document.title,text:document.body?.innerText.slice(0,300)})", in: nil, in: .page) { e in
+                    let zeile = "\(runde) \(e)\n"
+                    let ziel = URL.documentsDirectory.appending(path: "probe.txt")
+                    let alt = (try? String(contentsOf: ziel, encoding: .utf8)) ?? ""
+                    try? (alt + zeile).write(to: ziel, atomically: true, encoding: .utf8)
+                }
+            }
+        }
 
         let steuerung = webView.configuration.userContentController
         steuerung.add(self, contentWorld: Self.welt, name: "sticker")
