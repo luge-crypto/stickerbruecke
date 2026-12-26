@@ -67,6 +67,14 @@ struct BibliothekView: View {
         } message: {
             Text("In WhatsApp und TikTok bleiben sie erhalten.")
         }
+        #if DEBUG
+        .task {
+            // Bildschirmfoto der WhatsApp-Übergabe im Simulator
+            guard ProcessInfo.processInfo.arguments.contains("-paket") else { return }
+            try? await Task.sleep(for: .seconds(4))
+            paketAuswahl = Auswahl(sticker: bibliothek.sticker)
+        }
+        #endif
     }
 
     // MARK: Bausteine

@@ -27,7 +27,9 @@ struct StickerbrueckeApp: App {
             }
             .task {
                 #if DEBUG
-                if ProcessInfo.processInfo.arguments.contains("-beispiele") {
+                let argumente = ProcessInfo.processInfo.arguments
+                if argumente.contains("-tiktok") { reiter = .tiktok }
+                if argumente.contains("-beispiele") {
                     await bibliothek.ladeBeispiele()
                 }
                 #endif
