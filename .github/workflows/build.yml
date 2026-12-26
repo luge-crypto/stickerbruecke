@@ -1,0 +1,69 @@
+name: App bauen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode-Projekt erzeugen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Tests im Simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          alle = json.load(sys.stdin)["devices"]
+          for system in sorted((s for s in alle if ".iOS-" in s), key=lambda s: [int(t) for t in s.split(".iOS-")[1].split("-")], reverse=True):
+              for geraet in alle[system]:
+                  if geraet["name"].startswith("iPhone"):
+                      print(geraet["udid"]); sys.exit()
+          ')
+          echo "GERAET=$ID" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild test -project Stickerbruecke.xcodeproj -scheme Stickerbruecke \
+            -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | tee test.log | grep -E "error:|warning: .*Stickerbruecke|Test Case|TEST|failed" || { tail -60 test.log; exit 1; }
+
+      - name: Bildschirmfotos
+        continue-on-error: true
+        run: |
+          mkdir -p fotos
+          xcrun simctl bootstatus "$GERAET" -b
+          xcrun simctl install "$GERAET" build/Build/Products/Debug-iphonesimulator/Stickerbruecke.app
+          xcrun simctl launch "$GERAET" app.stickerbruecke.ios -beispiele
+          sleep 12
+          xcrun simctl io "$GERAET" screenshot fotos/sticker.png
+
+      - name: App für das iPhone bauen (ohne Signatur)
+        run: |
+          xcodebuild build -project Stickerbruecke.xcodeproj -scheme Stickerbruecke \
+            -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Stickerbruecke.app Payload/
+          zip -qry Stickerbruecke.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stickerbruecke
+          path: Stickerbruecke.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bildschirmfotos
+          path: fotos
+          if-no-files-found: ignore
