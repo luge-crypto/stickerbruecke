@@ -24,7 +24,7 @@ jobs:
           xcodebuild build -project Stickerbruecke.xcodeproj -scheme Stickerbruecke -destination "id=$ID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
           xcrun simctl bootstatus "$ID" -b
           mkdir -p aus
-          for m in 1 2 3; do
+          for m in 4 5 6; do
             xcrun simctl uninstall "$ID" app.stickerbruecke.ios || true
             xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/Stickerbruecke.app
             xcrun simctl launch "$ID" app.stickerbruecke.ios -tiktok -modus $m

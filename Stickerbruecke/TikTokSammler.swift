@@ -34,13 +34,23 @@ final class TikTokSammler: NSObject {
         konfiguration.allowsInlineMediaPlayback = true
         konfiguration.mediaTypesRequiringUserActionForPlayback = .all
         let modus = UserDefaults.standard.integer(forKey: "modus")
-        if modus == 3 {
-            konfiguration.userContentController.addUserScript(WKUserScript(
-                source: "Object.defineProperty(Navigator.prototype,'maxTouchPoints',{get:()=>0})",
-                injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
+        if modus >= 5 {
+            konfiguration.userContentController.addUserScript(WKUserScript(source: """
+            (() => {
+              const setzen = () => {
+                const breite = location.pathname.startsWith("/login") ? 600 : 1024;
+                let meta = document.querySelector("meta[name=viewport]");
+                if (!meta) { if (!document.head) return; meta = document.createElement("meta"); meta.name = "viewport"; document.head.append(meta); }
+                const soll = "width=" + breite;
+                if (meta.content !== soll) meta.content = soll;
+              };
+              new MutationObserver(setzen).observe(document, { childList: true, subtree: true });
+              setInterval(setzen, 800);
+            })();
+            """, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .defaultClient))
         }
         webView = WKWebView(frame: .zero, configuration: konfiguration)
-        if modus >= 2 {
+        if modus >= 5 {
             webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
         }
         super.init()
@@ -72,6 +82,10 @@ final class TikTokSammler: NSObject {
     func oeffneNachrichten(neu: Bool = false) {
         guard neu || !gestartet, let ziel = Self.nachrichten else { return }
         gestartet = true
+        if UserDefaults.standard.integer(forKey: "modus") == 6 {
+            webView.load(URLRequest(url: URL(string: "https://www.tiktok.com/login/phone-or-email/email?lang=de-DE&redirect_url=https%3A%2F%2Fwww.tiktok.com%2Fmessages%3Flang%3Dde-DE")!))
+            return
+        }
         webView.load(URLRequest(url: ziel))
     }
 
@@ -184,12 +198,14 @@ extension TikTokSammler: WKScriptMessageHandler {
 
 extension TikTokSammler: WKNavigationDelegate, WKUIDelegate {
     func webView(
-        _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction
-    ) async -> WKNavigationActionPolicy {
+        _ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+        preferences: WKWebpagePreferences
+    ) async -> (WKNavigationActionPolicy, WKWebpagePreferences) {
+        preferences.preferredContentMode = .desktop
         // Sprünge in die TikTok-App (snssdk…://) blockieren, sonst verlässt man die Ansicht
         switch navigationAction.request.url?.scheme?.lowercased() {
-        case "https", "http", "about", "blob", "data": return .allow
-        default: return .cancel
+        case "https", "http", "about", "blob", "data": return (.allow, preferences)
+        default: return (.cancel, preferences)
         }
     }
 
