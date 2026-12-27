@@ -64,7 +64,7 @@ struct TikTokView: View {
                 Button("Antippen", systemImage: "hand.tap") { sammler.antippenUmschalten() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.bordered)
-                    .tint(sammler.antippen ? Color.accentColor : Color.secondary)
+                    .tint(sammler.antippen ? Color.marke : Color.secondary)
                     .accessibilityValue(sammler.antippen ? "an" : "aus")
 
                 Spacer(minLength: 0)

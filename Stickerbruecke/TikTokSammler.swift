@@ -28,12 +28,13 @@ final class TikTokSammler: NSObject {
 
     override init() {
         let konfiguration = WKWebViewConfiguration()
-        // Nachrichten zeigt TikTok nur in der Desktop-Ansicht
-        konfiguration.defaultWebpagePreferences.preferredContentMode = .desktop
-        konfiguration.applicationNameForUserAgent = "Version/26.0 Safari/605.1.15"
         konfiguration.allowsInlineMediaPlayback = true
         konfiguration.mediaTypesRequiringUserActionForPlayback = .all
         webView = WKWebView(frame: .zero, configuration: konfiguration)
+        // Nachrichten zeigt TikTok nur in der Desktop-Ansicht. preferredContentMode reicht dafür
+        // nicht aus, im Simulator kam trotzdem die Handy-Seite.
+        webView.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+            + "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15"
         super.init()
 
         let steuerung = webView.configuration.userContentController

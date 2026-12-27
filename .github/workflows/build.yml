@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: macos-26-intel  # macos-26 ist schneller, war aber zeitweise ausgelastet
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +51,7 @@ jobs:
           foto start "" 8
           foto sticker "-beispiele" 10
           foto paket "-beispiele -paket" 12
-          foto tiktok "-tiktok" 40
+          foto tiktok "-tiktok" 45
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -61,8 +61,8 @@ jobs:
           if-no-files-found: ignore
 
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: macos-26-intel  # macos-26 ist schneller, war aber zeitweise ausgelastet
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 

@@ -41,7 +41,7 @@ struct HilfeView: View {
         Label {
             Text(text)
         } icon: {
-            Text("\(nummer)").font(.headline).foregroundStyle(Color.accentColor)
+            Text("\(nummer)").font(.headline).foregroundStyle(Color.marke)
         }
     }
 

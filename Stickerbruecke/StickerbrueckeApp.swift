@@ -21,6 +21,7 @@ struct StickerbrueckeApp: App {
                     .tag(Reiter.tiktok)
             }
             .environment(bibliothek)
+            .tint(.marke)
             .onOpenURL { url in
                 reiter = .sticker
                 Task { await bibliothek.importiere(dateien: [url]) }
@@ -35,5 +36,18 @@ struct StickerbrueckeApp: App {
                 #endif
             }
         }
+    }
+}
+
+extension ShapeStyle where Self == Color {
+    /// Hausfarbe, passend zum App-Symbol
+    static var marke: Color { Color(uiColor: .marke) }
+}
+
+extension UIColor {
+    static let marke = UIColor { merkmale in
+        merkmale.userInterfaceStyle == .dark
+            ? UIColor(red: 0.93, green: 0.45, blue: 0.24, alpha: 1)
+            : UIColor(red: 0.76, green: 0.27, blue: 0.09, alpha: 1)
     }
 }

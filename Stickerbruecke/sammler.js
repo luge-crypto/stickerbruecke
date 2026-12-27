@@ -83,6 +83,24 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", beobachten);
   else beobachten();
 
+  // MARK: Seitenbreite
+
+  // Die Desktop-Seite passt nicht auf 400 Punkte. Mit fester Breite verkleinert iOS sie,
+  // hineinzoomen geht mit zwei Fingern. Die Anmeldung bleibt größer, damit man sie lesen kann.
+  const breiteSetzen = () => {
+    if (!document.head) return;
+    let meta = document.querySelector("meta[name=viewport]");
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "viewport";
+      document.head.append(meta);
+    }
+    const soll = "width=" + (location.pathname.startsWith("/login") ? 600 : 1024);
+    if (meta.content !== soll) meta.content = soll;
+  };
+  document.addEventListener("DOMContentLoaded", breiteSetzen);
+  setInterval(breiteSetzen, 800); // TikTok wechselt Seiten ohne neu zu laden
+
   // MARK: Hochscrollen
 
   const scrollbar = (el) => {

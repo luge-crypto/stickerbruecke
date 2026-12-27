@@ -209,13 +209,13 @@ struct Kachel<Inhalt: View>: View {
             .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 14))
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(Color.accentColor, lineWidth: gewaehlt ? 3 : 0)
+                    .strokeBorder(Color.marke, lineWidth: gewaehlt ? 3 : 0)
             }
             .overlay(alignment: .bottomTrailing) {
                 if gewaehlt {
                     Image(systemName: "checkmark.circle.fill")
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, Color.accentColor)
+                        .foregroundStyle(.white, Color.marke)
                         .font(.title3)
                         .padding(5)
                 }
